@@ -1,0 +1,131 @@
+[package]
+name = "retroview"
+version = "1.0.0"
+edition = "2021"
+authors = ["RetroView Contributors"]
+description = "Professional Jeff Minter-style audio visualizer with real-time FFT analysis and interactive kaleidoscopic displays"
+documentation = "https://docs.rs/retroview"
+homepage = "https://github.com/RetroView/RetroView"
+repository = "https://github.com/RetroView/RetroView"
+license = "MIT"
+readme = "README.md"
+keywords = ["audio", "visualizer", "fft", "music", "graphics", "kaleidoscope", "realtime"]
+categories = ["multimedia::audio", "visualization", "graphics", "command-line-utilities"]
+rust-version = "1.70.0"
+include = [
+    "src/**/*",
+    "benches/**/*",
+    "tests/**/*",
+    "Cargo.toml",
+    "README.md",
+    "LICENSE",
+    "FEATURES.md"
+]
+exclude = [
+    "docs/images/*",
+    "audio-samples/*",
+    "test-audio/*",
+    ".github/assets/*"
+]
+
+[lib]
+name = "retroview"
+path = "src/lib.rs"
+
+[[bin]]
+name = "retroview"
+path = "src/main.rs"
+
+[dependencies]
+cpal = { version = "0.15", optional = true }
+symphonia = { version = "0.5", features = ["all"], optional = true }
+minifb = { version = "0.27", optional = true }
+glam = { version = "0.25", optional = true }
+rustfft = "6.1"
+crossterm = "0.27"
+tokio = { version = "1.0", features = ["full"] }
+anyhow = "1.0"
+clap = { version = "4.0", features = ["derive"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+toml = "0.8"
+rand = "0.8"
+chrono = { version = "0.4", features = ["serde"] }
+
+[features]
+default = ["audio", "graphics"]
+audio = ["cpal", "symphonia"]
+graphics = ["minifb", "glam"]
+demo-only = []
+
+[dev-dependencies]
+criterion = { version = "0.5", features = ["html_reports"] }
+tokio-test = "0.4"
+proptest = "1.4"
+quickcheck = "1.0"
+quickcheck_macros = "1.0"
+
+[[bench]]
+name = "performance_benchmarks"
+harness = false
+
+[[test]]
+name = "integration_tests"
+path = "tests/integration_tests.rs"
+
+# Build optimization profiles
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[profile.release-lto]
+inherits = "release"
+lto = "fat"
+codegen-units = 1
+
+[profile.bench]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+debug = true
+
+[profile.dev]
+opt-level = 0
+debug = true
+split-debuginfo = "unpacked"
+
+# Package metadata for distribution
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
+
+[package.metadata.binstall]
+pkg-url = "{ repo }/releases/download/v{ version }/{ name }-{ target }{ archive-suffix }"
+bin-dir = "{ bin }{ binary-ext }"
+
+[package.metadata.generate-rpm]
+license_file = "LICENSE"
+summary = "Professional audio visualizer with real-time FFT analysis"
+post_install_script = "scripts/post_install.sh"
+
+[package.metadata.deb]
+maintainer = "RetroView Contributors"
+copyright = "2024, RetroView Contributors"
+license-file = ["LICENSE", "4"]
+extended-description = """Professional Jeff Minter-style audio visualizer featuring:
+- Real-time FFT spectrum analysis
+- Interactive kaleidoscopic displays
+- Cross-platform audio support
+- Console and GPU rendering modes
+- Multiple visualization effects"""
+depends = "$auto, libasound2-dev"
+section = "multimedia"
+priority = "optional"
+assets = [
+    ["target/release/retroview", "usr/bin/", "755"],
+    ["README.md", "usr/share/doc/retroview/README", "644"],
+    ["LICENSE", "usr/share/doc/retroview/", "644"]
+]

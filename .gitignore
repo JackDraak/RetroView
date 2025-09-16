@@ -1,0 +1,71 @@
+# Rust
+/target
+Cargo.lock
+**/*.rs.bk
+*.pdb
+
+# Logs
+logs/
+*.log
+
+# Runtime data
+pids/
+*.pid
+*.seed
+*.pid.lock
+
+# Editor directories and files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Build outputs
+build/
+dist/
+lib/
+out/
+target/
+
+# Audio files for testing (can be large)
+*.wav
+*.mp3
+*.flac
+*.aac
+*.ogg
+*.m4a
+test-audio/
+audio-samples/
+
+# Temporary folders
+tmp/
+temp/
+
+# Configuration files with sensitive data
+config.toml
+*.toml.local
+
+# Debug files
+*.dSYM/
+core.*
+
+# Profiling data
+*.prof
+perf.data*
+
+# Coverage reports
+tarpaulin-report.html
+coverage/
+
+# Claude configuration
+CLAUDE.md

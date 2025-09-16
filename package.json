@@ -1,0 +1,62 @@
+{
+  "name": "retroview",
+  "version": "1.0.0",
+  "description": "Professional Jeff Minter-style audio visualizer with real-time FFT analysis and interactive kaleidoscopic displays",
+  "homepage": "https://github.com/RetroView/RetroView",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/RetroView/RetroView.git"
+  },
+  "bugs": {
+    "url": "https://github.com/RetroView/RetroView/issues"
+  },
+  "license": "MIT",
+  "author": "RetroView Contributors",
+  "keywords": [
+    "audio",
+    "visualizer",
+    "fft",
+    "music",
+    "graphics",
+    "kaleidoscope",
+    "realtime",
+    "rust",
+    "cross-platform"
+  ],
+  "main": "README.md",
+  "scripts": {
+    "install": "scripts/install.sh",
+    "build": "cargo build --release",
+    "test": "cargo test",
+    "bench": "cargo bench",
+    "lint": "cargo clippy",
+    "format": "cargo fmt",
+    "doc": "cargo doc --open",
+    "audit": "cargo audit",
+    "clean": "cargo clean"
+  },
+  "bin": {
+    "retroview": "./target/release/retroview"
+  },
+  "files": [
+    "src/",
+    "tests/",
+    "benches/",
+    "scripts/",
+    "Cargo.toml",
+    "Cargo.lock",
+    "README.md",
+    "LICENSE",
+    "FEATURES.md"
+  ],
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/"
+  },
+  "funding": {
+    "type": "github",
+    "url": "https://github.com/sponsors/RetroView"
+  }
+}

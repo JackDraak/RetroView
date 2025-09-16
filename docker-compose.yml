@@ -1,0 +1,170 @@
+# RetroView Docker Compose Configuration
+# Provides multiple deployment scenarios
+
+version: '3.8'
+
+services:
+  # ============================================================================
+  # Production Console Mode - Minimal resource usage
+  # ============================================================================
+  retroview-console:
+    build:
+      context: .
+      target: runtime
+    image: retroview:latest
+    container_name: retroview-console
+    restart: unless-stopped
+
+    # Resource limits for production
+    deploy:
+      resources:
+        limits:
+          memory: 64M
+          cpus: '0.5'
+        reservations:
+          memory: 32M
+          cpus: '0.1'
+
+    # Console output via logs
+    command: ["retroview", "--input", "demo", "--mode", "spectrum", "--width", "120"]
+
+    # Health monitoring
+    healthcheck:
+      test: ["CMD", "retroview", "--version"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  # ============================================================================
+  # Development Environment - Full toolchain
+  # ============================================================================
+  retroview-dev:
+    build:
+      context: .
+      target: development
+    image: retroview:dev
+    container_name: retroview-dev
+
+    # Mount source for live development
+    volumes:
+      - .:/home/developer/retroview
+      - cargo-cache:/usr/local/cargo/registry
+      - target-cache:/home/developer/retroview/target
+
+    # Development ports (if needed for web interface)
+    ports:
+      - "3000:3000"
+
+    # Interactive development
+    stdin_open: true
+    tty: true
+
+    # Audio device access for development
+    devices:
+      - /dev/snd:/dev/snd
+
+    environment:
+      - RUST_LOG=debug
+      - RUST_BACKTRACE=1
+
+    command: ["cargo", "watch", "-x", "run -- --input demo --mode kaleidoscope"]
+
+  # ============================================================================
+  # CI/CD Testing Environment
+  # ============================================================================
+  retroview-ci:
+    build:
+      context: .
+      target: ci
+    image: retroview:ci
+    container_name: retroview-ci
+
+    # CI environment variables
+    environment:
+      - CI=true
+      - CARGO_TERM_COLOR=always
+
+    # Test artifacts volume
+    volumes:
+      - test-results:/app/target/criterion
+      - coverage-results:/app
+
+  # ============================================================================
+  # Audio Processing Service - Server mode (future expansion)
+  # ============================================================================
+  retroview-server:
+    build:
+      context: .
+      target: runtime
+    image: retroview:server
+    container_name: retroview-server
+
+    # Server configuration
+    ports:
+      - "8080:8080"
+
+    # Audio device access
+    devices:
+      - /dev/snd:/dev/snd
+
+    # Server resource allocation
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+          cpus: '1.0'
+
+    # Server mode command (placeholder for future API server)
+    command: ["retroview", "--input", "device", "--mode", "kaleidoscope"]
+
+    # Audio group access
+    group_add:
+      - audio
+
+  # ============================================================================
+  # Monitoring and Metrics (future expansion)
+  # ============================================================================
+  retroview-metrics:
+    build:
+      context: .
+      target: runtime
+    image: retroview:metrics
+    container_name: retroview-metrics
+
+    # Metrics collection
+    command: ["retroview", "--input", "demo", "--mode", "spectrum"]
+
+    # Minimal resources for metrics collection
+    deploy:
+      resources:
+        limits:
+          memory: 32M
+          cpus: '0.2'
+
+    # Log processing for metrics
+    volumes:
+      - metrics-data:/var/log/retroview
+
+# ============================================================================
+# Named Volumes for Persistence
+# ============================================================================
+volumes:
+  cargo-cache:
+    driver: local
+  target-cache:
+    driver: local
+  test-results:
+    driver: local
+  coverage-results:
+    driver: local
+  metrics-data:
+    driver: local
+
+# ============================================================================
+# Networks for Service Communication
+# ============================================================================
+networks:
+  default:
+    name: retroview-network
+    driver: bridge
